@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#172c28">
+<title>Fortitude</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f2f3ed;
+ color:#172c28;
+ font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+ padding-bottom:110px;
+}
+header{
+ background:#172c28;
+ color:white;
+ padding:35px 22px 25px;
+}
+header small{
+ letter-spacing:4px;
+ color:#b7c9b5;
+}
+h1{font-size:36px;margin:8px 0}
+h2{font-size:22px;margin-top:0}
+h3{font-size:17px}
+main{padding:16px;max-width:750px;margin:auto}
+.card{
+ background:white;
+ border:1px solid #dce3d9;
+ border-radius:18px;
+ padding:17px;
+ margin-bottom:15px;
+}
+.muted{color:#6a786e;font-size:13px}
+.row{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+.row>*{flex:1;min-width:0}
+input,select,textarea,button{font:inherit}
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid #ccd5cc;
+ border-radius:10px;
+ background:white;
+ color:#172c28;
+}
+input[type=checkbox]{
+ width:22px;
+ height:22px;
+ accent-color:#477b60;
+}
+button{
+ padding:12px;
+ border:none;
+ border-radius:12px;
+ background:#224e40;
+ color:white;
+ cursor:pointer;
+}
+.secondary{
+ background:#e4ebe2;
+ color:#224e40;
+}
+.danger{
+ background:#f5dfdc;
+ color:#8c3228;
+}
+label{
+ display:block;
+ margin:9px 0 5px;
+ font-size:13px;
+ color:#52635a;
+}
+.exercise{
+ padding:14px 0;
+ border-top:1px solid #e0e5dc;
+}
+.check{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ background:white;
+ border-top:1px solid #d8dfd7;
+ padding:8px 4px calc(10px + env(safe-area-inset-bottom));
+ z-index:100;
+}
+nav button{
+ flex:1;
+ background:white;
+ color:#65756c;
+ font-size:11px;
+ padding:8px 2px;
+}
+nav button.active{
+ background:#e1eae0;
+ color:#224e40;
+}
+nav span{
+ display:block;
+ font-size:22px;
+}
+.bar{
+ background:#e1e8df;
+ height:9px;
+ border-radius:10px;
+ overflow:hidden;
+}
+.bar i{
+ display:block;
+ height:100%;
+ background:#477b60;
+}
+.tag{
+ display:inline-block;
+ border-radius:20px;
+ padding:6px 10px;
+ background:#e5ece3;
+ font-size:12px;
+}
+.stat{font-size:32px;font-weight:bold}
+.timer{
+ font-size:68px;
+ text-align:center;
+ font-weight:bold;
+ margin:20px 0;
+ font-variant-numeric:tabular-nums;
+}
+textarea{min-height:85px}
+</style>
+</head>
+
+<body>
+
+<header>
+<small>YOUR TRAINING COMPANION</small>
+<h1>Fortitude</h1>
+<div>Strength · Skill · Endurance</div>
+</header>
+
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const days=[
+ "Sunday","Monday","Tuesday",
+ "Wednesday","Thursday","Friday","Saturday"
+];
+
+const phases=[
+ "Foundation",
+ "Development",
+ "Performance",
+ "Recovery"
+];
+
+function dateKey(d){
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
+}
+
+function parseDate(s){
+ return new Date(s+"T12:00:00");
+}
+
+function esc(s){
+ return String(s??"")
+ .replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;")
+ .replace(/'/g,"&#39;");
+}
+
+function exercise(name,target){
+ return {name,target};
+}
+
+const warm=exercise("Easy warm-up","5–8 min");
+const cool=exercise("Cooldown","5 min");
+
+const boxing=[
+ [
+ "Jab–cross",
+ "Double jab–cross",
+ "Jab–cross–lead hook",
+ "Jab–cross–slip–cross",
+ "Hook–uppercut",
+ "Combination and pivot",
+ "Freestyle shadowboxing",
+ "Controlled speed"
+ ],
+ [
+ "Double jab and exit",
+ "Jab–cross–hook",
+ "Cross–hook–cross",
+ "Jab–rear uppercut–hook",
+ "Slip and reset",
+ "Combination with lateral step",
+ "Freestyle technique",
+ "Controlled combinations"
+ ],
+ [
+ "Jab with advance and retreat",
+ "Lateral step and jab",
+ "Pivot after cross",
+ "Double jab with angle change",
+ "Slip and reset",
+ "Light fast hands",
+ "Footwork freestyle",
+ "Controlled speed combinations"
+ ],
+ [
+ "Jab–cross precision",
+ "Slow combination practice",
+ "Guard recovery",
+ "Defensive footwork",
+ "Controlled freestyle"
+ ]
+];
+
+const karate=[
+ [
+ "Front kick chamber and retraction",
+ "Roundhouse kick control",
+ "Side kick chamber",
+ "Back kick technique",
+ "Jab–cross–roundhouse",
+ "Front kick–cross–hook",
+ "Side kick–reset–reverse punch"
+ ],
+ [
+ "Front kick and stance transition",
+ "Roundhouse and guard recovery",
+ "Side kick control",
+ "Back kick balance",
+ "Reverse punch–front kick",
+ "Jab–cross–side kick",
+ "Hand-to-kick freestyle"
+ ],
+ [
+ "Front kick with angle change",
+ "Roundhouse with controlled reset",
+ "Side kick balance",
+ "Back kick footwork",
+ "Step off line–reverse punch",
+ "Jab–cross–roundhouse",
+ "Defensive movement and counter"
+ ],
+ [
+ "Front kick technique",
+ "Roundhouse technique",
+ "Side kick balance",
+ "Controlled stance transitions",
+ "Slow hand and kick combinations"
+ ]
+];
+
+function workout(day,week){
+ const sets=week===3?2:3;
+
+ switch(day){
+
+ case 0:
+ return {
+ title:"Rest & recovery",
+ items:[]
+ };
+
+ case 1:
+ return {
+ title:"Lower-body strength",
+ items:[
+ warm,
+ exercise("Leg press",sets+" × 10"),
+ exercise("Leg extension","2 × 10"),
+ exercise("Hip thrust",sets+" × 12"),
+ exercise("Seated hamstring curl",sets+" × 12"),
+ exercise("Calf raises","2 × 15"),
+ exercise("Dead bug","2 × 8 per side"),
+ cool
+ ]
+ };
+
+ case 2:
+ return {
+ title:"Boxing & conditioning",
+ items:[
+ warm,
+ exercise("Footwork and pivots","5 min"),
+ ...boxing[week].map(x=>
+ exercise(x,"2 min · Rest 60 sec")),
+ exercise("Jump rope or low-impact footwork",
+ week===3?"3 × 30 sec":"5 × 30 sec"),
+ cool
+ ]
+ };
+
+ case 3:
+ return {
+ title:"Upper-body strength & grip",
+ items:[
+ warm,
+ exercise("Chest press",sets+" × 10"),
+ exercise("Seated row",sets+" × 10"),
+ exercise("Lat pulldown",sets+" × 10"),
+ exercise("Seated shoulder press","2 × 10"),
+ exercise("Biceps curl","2 × 12"),
+ exercise("Farmer carry","3 × 30 sec"),
+ exercise("Pallof press","2 × 10 per side"),
+ cool
+ ]
+ };
+
+ case 4:
+ return {
+ title:"American Combat Karate",
+ items:[
+ warm,
+ exercise("Stance transitions","4 min"),
+ ...karate[week].map((x,i)=>
+ exercise(x,i<4?
+ "2 × 6 per side":
+ "2 min · Rest 60 sec")),
+ exercise("Forms from your own curriculum",
+ "8 min"),
+ exercise("Jump rope or low-impact footwork",
+ "5 × 30 sec"),
+ cool
+ ]
+ };
+
+ case 5:
+ return {
+ title:"Active recovery",
+ items:[
+ exercise("Easy walking or cycling","20 min"),
+ exercise("Controlled mobility","10 min"),
+ exercise("Balance practice","5 min")
+ ]
+ };
+
+ case 6:
+ return {
+ title:"Full-body athletic strength",
+ items:[
+ warm,
+ exercise("Leg press",sets+" × 10"),
+ exercise("Dumbbell bench press",sets+" × 10"),
+ exercise("Cable row",sets+" × 10"),
+ exercise("Glute bridge",sets+" × 12"),
+ exercise("Farmer carry","3 × 30 sec"),
+ exercise("Easy bike or footwork","8–10 min"),
+ cool
+ ]
+ };
+ }
+}
+
+const KEY="fortitude-training-v2";
+
+let S={
+ start:dateKey(new Date()),
+ logs:{},
+ weights:[],
+ custom:{},
+ rotation:true,
+ equipment:"Open mat"
+};
+
+try{
+ const old=JSON.parse(localStorage.getItem(KEY));
+ if(old)S={...S,...old};
+}catch(e){}
+
+function save(){
+ try{
+ localStorage.setItem(KEY,JSON.stringify(S));
+ }catch(e){
+ alert("Saving failed. Export a backup.");
+ }
+}
+
+let selected=dateKey(new Date());
+let tab="Today";
+
+function weekFor(s){
+ if(!S.rotation)return 0;
+ const diff=Math.floor(
+ (parseDate(s)-parseDate(S.start))/86400000
+ );
+ return ((Math.floor(diff/7)%4)+4)%4;
+}
+
+function getPlan(s){
+ const day=parseDate(s).getDay();
+ const w=weekFor(s);
+ return S.custom[w+"-"+day]||
+ workout(day,w);
+}
+
+function makeLog(p){
+ return {
+ title:p.title,
+ items:p.items.map(i=>({
+ ...i,actual:"",done:false
+ })),
+ minutes:"",
+ effort:"",
+ notes:"",
+ status:p.items.length?"Planned":"Rest"
+ };
+}
+
+function log(){
+ if(!S.logs[selected]){
+ S.logs[selected]=makeLog(getPlan(selected));
+ save();
+ }
+ return S.logs[selected];
+}
+
+function show(t){
+ tab=t;
+ render();
+}
+
+function move(n){
+ const d=parseDate(selected);
+ d.setDate(d.getDate()+n);
+ selected=dateKey(d);
+ render();
+}
+
+function chooseDate(v){
+ if(v){selected=v;render()}
+}
+
+function update(i,k,v){
+ log().items[i][k]=v;
+ save();
+ if(k==="done")render();
+}
+
+function details(k,v){
+ log()[k]=v;
+ save();
+}
+
+function replacePlan(p){
+ const l=log();
+ if(l.items.some(i=>i.done||i.actual)){
+ if(!confirm("Replace this logged workout?"))return;
+ }
+ S.logs[selected]=makeLog(p);
+ save();
+ render();
+}
+
+function shorten(){
+ const l=log();
+ replacePlan({
+ title:l.title+" · Short session",
+ items:l.items.length>5?
+ [l.items[0],...l.items.slice(1,5),
+ l.items[l.items.length-1]]:
+ l.items
+ });
+}
+
+function generate(){
+ const t=prompt(
+ "Choose strength, boxing, karate or recovery:"
+ );
+ if(!t)return;
+
+ const options={
+ strength:6,
+ boxing:2,
+ karate:4,
+ recovery:5
+ };
+
+ const n=options[t.toLowerCase().trim()];
+
+ if(n===undefined){
+ alert("Choose a listed workout type.");
+ return;
+ }
+
+ replacePlan(
+ workout(n,Math.floor(Math.random()*4))
+ );
+}
+
+function addExercise(){
+ const name=prompt("Exercise or drill name");
+ if(!name)return;
+
+ log().items.push({
+ name,target:"Additional exercise",
+ actual:"",done:false
+ });
+ save();
+ render();
+}
+
+function todayHTML(){
+ const l=log();
+ const count=l.items.filter(i=>i.done).length;
+ const percent=l.items.length?
+ count/l.items.length*100:0;
+
+ return `
+ <div class="row">
+ <button class="secondary" onclick="move(-1)">‹</button>
+ <input type="date" value="${selected}"
+ onchange="chooseDate(this.value)">
+ <button class="secondary" onclick="move(1)">›</button>
+ </div>
+
+ <p class="muted">
+ ${parseDate(selected).toLocaleDateString(
+ undefined,{weekday:"long",month:"long",day:"numeric"}
+ )}
+ </p>
+
+ <div class="card">
+ <span class="tag">
+ Week ${weekFor(selected)+1} ·
+ ${phases[weekFor(selected)]}
+ </span>
+ <h2 style="margin-top:12px">${esc(l.title)}</h2>
+ <p>${count} of ${l.items.length} exercises completed</p>
+ <div class="bar">
+ <i style="width:${percent}%"></i>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2>Planned vs. actual</h2>
+ <div class="row">
+ <button class="secondary" onclick="shorten()">
+ Short session
+ </button>
+ <button class="secondary" onclick="generate()">
+ Generate workout
+ </button>
+ </div>
+
+ ${l.items.map((i,n)=>`
+ <div class="exercise">
+ <label class="check">
+ <input type="checkbox"
+ ${i.done?"checked":""}
+ onchange="update(${n},'done',this.checked)">
+ <strong>${esc(i.name)}</strong>
+ </label>
+ <div class="row">
+ <div>
+ <label>Planned</label>
+ ${esc(i.target)}
+ </div>
+ <div>
+ <label>Actual</label>
+ <input placeholder="Sets, reps, lb, min"
+ value="${esc(i.actual)}"
+ oninput="update(${n},'actual',this.value)">
+ </div>
+ </div>
+ <details style="margin-top:10px">
+ <summary class="muted">Substitute exercise</summary>
+ <input value="${esc(i.name)}"
+ onchange="update(${n},'name',this.value);render()">
+ </details>
+ </div>
+ `).join("")||"<p>Rest day. Recovery matters.</p>"}
+
+ <button class="secondary" onclick="addExercise()">
+ + Add exercise
+ </button>
+ </div>
+
+ <div class="card">
+ <h2>Session details</h2>
+ <div class="row">
+ <div>
+ <label>Total minutes</label>
+ <input type="number" min="0"
+ value="${esc(l.minutes)}"
+ oninput="details('minutes',this.value)">
+ </div>
+ <div>
+ <label>Effort 1–10</label>
+ <input type="number" min="1" max="10"
+ value="${esc(l.effort)}"
+ oninput="details('effort',this.value)">
+ </div>
+ </div>
+
+ <label>Workout notes</label>
+ <textarea oninput="details('notes',this.value)"
+ placeholder="How did today's training feel?">${esc(l.notes)}</textarea>
+
+ <label>Workout status</label>
+ <select onchange="details('status',this.value);render()">
+ ${["Planned","Completed","Partial","Skipped","Rest"]
+ .map(x=>`<option ${x===l.status?"selected":""}>${x}</option>`)
+ .join("")}
+ </select>
+
+ <p class="muted">Your workout saves automatically.</p>
+ </div>`;
+}
+
+let editDay=1;
+let editWeek=0;
+
+function editPlan(){
+ const k=editWeek+"-"+editDay;
+ if(!S.custom[k]){
+ S.custom[k]=workout(editDay,editWeek);
+ }
+ return S.custom[k];
+}
+
+function planChange(i,k,v){
+ editPlan().items[i][k]=v;
+ save();
+}
+
+function planHTML(){
+ const p=editPlan();
+
+ return `
+ <div class="card">
+ <h2>Training program</h2>
+ <p>Four-week athletic training cycle</p>
+
+ ${phases.map((x,i)=>
+ `<p><span class="tag">Week ${i+1}</span> ${x}</p>`
+ ).join("")}
+
+ <label class="check">
+ <input type="checkbox"
+ ${S.rotation?"checked":""}
+ onchange="S.rotation=this.checked;save();render()">
+ Enable four-week rotation
+ </label>
+ </div>
+
+ <div class="card">
+ <h2>Edit workout</h2>
+
+ <label>Training week</label>
+ <select onchange="editWeek=+this.value;render()">
+ ${phases.map((x,i)=>`
+ <option value="${i}" ${i===editWeek?"selected":""}>
+ Week ${i+1} — ${x}
+ </option>`).join("")}
+ </select>
+
+ <label>Training day</label>
+ <select onchange="editDay=+this.value;render()">
+ ${days.map((x,i)=>`
+ <option value="${i}" ${i===editDay?"selected":""}>
+ ${x}
+ </option>`).join("")}
+ </select>
+
+ <label>Workout name</label>
+ <input value="${esc(p.title)}"
+ onchange="editPlan().title=this.value;save()">
+
+ ${p.items.map((x,i)=>`
+ <div class="exercise">
+ <label>Exercise</label>
+ <input value="${esc(x.name)}"
+ oninput="planChange(${i},'name',this.value)">
+ <label>Target</label>
+ <input value="${esc(x.target)}"
+ oninput="planChange(${i},'target',this.value)">
+ <button class="danger" style="margin-top:8px"
+ onclick="editPlan().items.splice(${i},1);save();render()">
+ Remove
+ </button>
+ </div>
+ `).join("")}
+
+ <button class="secondary"
+ onclick="editPlan().items.push(exercise('New exercise','3 × 10'));save();render()">
+ + Add exercise
+ </button>
+
+ <p class="muted">
+ Changes apply to future workouts.
+ Existing history is preserved.
+ </p>
+
+ <button onclick="replacePlan(editPlan());show('Today')">
+ Apply to selected date
+ </button>
+ </div>`;
+}
+
+// INTERVAL TIMER
+
+let T={
+ work:120,rest:60,rounds:8,
+ round:1,left:120,
+ phase:"Work",running:false,end:0
+};
+
+let audio;
+
+function beep(){
+ try{
+ audio=audio||new(
+ window.AudioContext||window.webkitAudioContext
+ )();
+ audio.resume();
+ const o=audio.createOscillator();
+ const g=audio.createGain();
+ o.connect(g);
+ g.connect(audio.destination);
+ o.frequency.value=T.phase==="Work"?880:440;
+ g.gain.value=.15;
+ o.start();
+ o.stop(audio.currentTime+.3);
+ }catch(e){}
+}
+
+function resetTimer(){
+ T.round=1;
+ T.left=T.work;
+ T.phase="Work";
+ T.running=false;
+ paintTimer();
+}
+
+function preset(w,r,n){
+ T.work=w;
+ T.rest=r;
+ T.rounds=n;
+ resetTimer();
+ render();
+}
+
+function timerSetting(k,v){
+ T[k]=Math.max(1,Math.min(3600,
+ Math.floor(Number(v)||1)));
+ resetTimer();
+}
+
+function toggleTimer(){
+ if(T.running){
+ T.left=Math.max(0,Math.ceil(
+ (T.end-Date.now())/1000));
+ T.running=false;
+ }else{
+ if(T.phase==="Done")resetTimer();
+ T.running=true;
+ T.end=Date.now()+T.left*1000;
+ beep();
+ }
+ paintTimer();
+}
+
+function paintTimer(){
+ if(!$("clock"))return;
+
+ $("clock").textContent=
+ String(Math.floor(T.left/60)).padStart(2,"0")+":"+
+ String(T.left%60).padStart(2,"0");
+
+ $("phase").textContent=
+ T.phase+" · Round "+T.round+" of "+T.rounds;
+
+ $("toggle").textContent=
+ T.running?"Pause":"Start";
+}
+
+setInterval(()=>{
+ if(!T.running)return;
+
+ while(Date.now()>=T.end&&T.running){
+
+ if(T.phase==="Work"&&T.round>=T.rounds){
+ T.running=false;
+ T.phase="Done";
+ T.left=0;
+ }else if(T.phase==="Work"){
+ T.phase="Rest";
+ T.end+=T.rest*1000;
+ }else{
+ T.phase="Work";
+ T.round++;
+ T.end+=T.work*1000;
+ }
+
+ beep();
+ }
+
+ if(T.running){
+ T.left=Math.max(0,Math.ceil(
+ (T.end-Date.now())/1000));
+ }
+
+ paintTimer();
+},200);
+
+function combo(type){
+ const source=type==="boxing"?boxing:karate;
+ const a=source[Math.floor(Math.random()*4)];
+ $("combination").textContent=
+ a[Math.floor(Math.random()*a.length)];
+}
+
+function timerHTML(){
+ return `
+ <div class="card">
+ <h2>Round timer</h2>
+ <div class="row">
+ <button class="secondary" onclick="preset(120,60,8)">
+ Boxing
+ </button>
+ <button class="secondary" onclick="preset(120,60,5)">
+ Karate
+ </button>
+ <button class="secondary" onclick="preset(30,60,5)">
+ Jump rope
+ </button>
+ </div>
+
+ <div class="row">
+ ${["work","rest","rounds"].map(k=>`
+ <div>
+ <label>${k==="rounds"?"Rounds":k+" (sec)"}</label>
+ <input type="number" min="1" value="${T[k]}"
+ onchange="timerSetting('${k}',this.value)">
+ </div>`).join("")}
+ </div>
+
+ <p id="phase" style="text-align:center"></p>
+ <div id="clock" class="timer"></div>
+
+ <div class="row">
+ <button id="toggle" onclick="toggleTimer()">Start</button>
+ <button class="secondary" onclick="resetTimer()">Reset</button>
+ </div>
+
+ <p class="muted">
+ Keep the app open for audible round signals.
+ </p>
+ </div>
+
+ <div class="card">
+ <h2>Combination generator</h2>
+ <div class="row">
+ <button onclick="combo('boxing')">Boxing</button>
+ <button onclick="combo('karate')">Karate</button>
+ </div>
+ <h3 id="combination">Choose a training style.</h3>
+ <p class="muted">
+ Practice on an open mat or use a heavy bag.
+ </p>
+ </div>`;
+}
+
+function historyHTML(){
+ const entries=Object.entries(S.logs)
+ .filter(([k,l])=>
+ l.items.some(i=>i.done||i.actual)||
+ l.minutes||l.notes||
+ ["Completed","Partial","Skipped"].includes(l.status))
+ .sort((a,b)=>b[0].localeCompare(a[0]));
+
+ return `<h2>Workout history</h2>`+
+ (entries.map(([k,l])=>`
+ <div class="card">
+ <p class="muted">${k} · ${esc(l.status)}</p>
+ <h2>${esc(l.title)}</h2>
+ <p>${l.items.filter(i=>i.done).length}
+ exercises completed · ${Number(l.minutes)||0} min</p>
+ <button class="secondary"
+ onclick="selected='${k}';show('Today')">
+ View workout
+ </button>
+ </div>
+ `).join("")||`
+ <div class="card">
+ Your completed workouts will appear here.
+ </div>`);
+}
+
+function addWeight(){
+ const value=Number($("weight").value);
+ const date=$("weightDate").value;
+ if(!date||!Number.isFinite(value)||value<=0)return;
+
+ S.weights=S.weights.filter(w=>w.date!==date);
+ S.weights.push({date,value});
+ save();
+ render();
+}
+
+function progressHTML(){
+ const today=new Date();
+ const monday=new Date(today);
+
+ monday.setDate(
+ today.getDate()-((today.getDay()+6)%7)
+ );
+
+ const logs=Object.entries(S.logs)
+ .filter(([k])=>k>=dateKey(monday)&&k<=dateKey(today))
+ .map(x=>x[1]);
+
+ const total=logs.reduce((n,l)=>
+ n+(Number(l.minutes)||0),0);
+
+ const weights=[...S.weights]
+ .sort((a,b)=>a.date.localeCompare(b.date));
+
+ return `
+ <h2>This week</h2>
+
+ <div class="row">
+ <div class="card">
+ <div class="muted">Completed workouts</div>
+ <div class="stat">
+ ${logs.filter(l=>l.status==="Completed").length}
+ </div>
+ </div>
+ <div class="card">
+ <div class="muted">Training minutes</div>
+ <div class="stat">${total}</div>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2>Weight tracking</h2>
+ <div class="row">
+ <div>
+ <label>Date</label>
+ <input id="weightDate" type="date"
+ value="${dateKey(today)}">
+ </div>
+ <div>
+ <label>Weight (lb)</label>
+ <input id="weight" type="number"
+ min="1" step="0.1">
+ </div>
+ </div>
+ <button style="margin-top:12px"
+ onclick="addWeight()">Save weight</button>
+
+ ${weights.length?`
+ <h3>Latest: ${weights.at(-1).value} lb</h3>
+ <p>Overall change:
+ ${(weights.at(-1).value-weights[0].value).toFixed(1)} lb
+ </p>`:""}
+
+ ${weights.slice(-20).reverse().map(w=>`
+ <div class="exercise row">
+ <span>${esc(w.date)}</span>
+ <strong>${w.value} lb</strong>
+ </div>`).join("")}
+ </div>
+
+ <div class="card">
+ <h2>Lifetime training</h2>
+ <p>Completed sessions:
+ <strong>
+ ${Object.values(S.logs)
+ .filter(l=>l.status==="Completed").length}
+ </strong></p>
+ <p>Total training minutes:
+ <strong>
+ ${Object.values(S.logs)
+ .reduce((n,l)=>n+(Number(l.minutes)||0),0)}
+ </strong></p>
+ </div>`;
+}
+
+function exportData(){
+ const blob=new Blob(
+ [JSON.stringify(S,null,2)],
+ {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Fortitude-backup-"+dateKey(new Date())+".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function importData(file){
+ if(!file)return;
+ try{
+ const data=JSON.parse(await file.text());
+
+ if(!data.logs||!Array.isArray(data.weights)){
+ throw new Error("Invalid backup");
+ }
+
+ if(!confirm("Replace current data with this backup?"))
+ return;
+
+ S={...S,...data};
+ save();
+ render();
+ }catch(e){
+ alert("Unable to import backup.");
+ }
+}
+
+function settingsHTML(){
+ return `
+ <div class="card">
+ <h2>Training preferences</h2>
+
+ <label>Training program start date</label>
+ <input type="date" value="${esc(S.start)}"
+ onchange="S.start=this.value;save()">
+
+ <label>Available martial arts equipment</label>
+ <select onchange="S.equipment=this.value;save()">
+ ${["Open mat","Heavy bag","Open mat and jump rope",
+ "Heavy bag and jump rope"].map(x=>`
+ <option ${x===S.equipment?"selected":""}>
+ ${x}</option>`).join("")}
+ </select>
+
+ <p class="muted">
+ Equipment preference is saved for reference.
+ Substitute drills as needed.
+ </p>
+ </div>
+
+ <div class="card">
+ <h2>Data backup</h2>
+ <p>Your data stays on this device.
+ Export backups regularly.</p>
+
+ <button onclick="exportData()">Export backup</button>
+
+ <label>Import backup</label>
+ <input type="file" accept=".json"
+ onchange="importData(this.files[0])">
+ </div>
+
+ <div class="card">
+ <h2>Training guidance</h2>
+ <p>Begin with comfortable loads and moderate effort.
+ Stop if you feel dizzy or faint.
+ Seek medical guidance before increasing intensity
+ if exercise symptoms recur.</p>
+
+ <p>Jump rope can be replaced by low-impact footwork.
+ Recovery days are part of training.</p>
+ </div>`;
+}
+
+function render(){
+ const tabs=[
+ ["Today","⌂"],
+ ["Plan","▦"],
+ ["Timer","◷"],
+ ["History","≡"],
+ ["Progress","↗"],
+ ["Settings","⚙"]
+ ];
+
+ $("nav").innerHTML=tabs.map(([t,i])=>`
+ <button class="${tab===t?"active":""}"
+ onclick="show('${t}')">
+ <span>${i}</span>${t}
+ </button>`).join("");
+
+ const pages={
+ Today:todayHTML,
+ Plan:planHTML,
+ Timer:timerHTML,
+ History:historyHTML,
+ Progress:progressHTML,
+ Settings:settingsHTML
+ };
+
+ $("app").innerHTML=pages[tab]();
+
+ if(tab==="Timer")paintTimer();
+}
+
+render();
+
+</script>
+</body>
+</html>
